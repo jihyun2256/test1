@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>지현이의 취업 준비 플랫폼</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+    <!-- 네비게이션 바 -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <h1>지현이의 취업 준비 플랫폼</h1>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="#cover-letter" class="nav-link">자기소개서 작성</a></li>
+                <li><a href="#interview" class="nav-link">면접 연습</a></li>
+                <li><a href="#applications" class="nav-link">회사 지원 관리</a></li>
+                <li><a href="#chatbot" class="nav-link">취업 상담 챗봇</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- 메인 콘텐츠 -->
+    <main>
+        <!-- 자기소개서 작성 섹션 -->
+        <section id="cover-letter" class="section">
+            <div class="container">
+                <h2>자기소개서 작성</h2>
+                <p>효과적인 자기소개서를 작성하고 관리하세요.</p>
+                <div class="form-container">
+                    <form id="coverLetterForm" class="cover-letter-form">
+                        <div class="form-group">
+                            <label for="name">이름</label>
+                            <input type="text" id="name" name="name" placeholder="이름을 입력하세요" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="position">지원 직무</label>
+                            <input type="text" id="position" name="position" placeholder="예: 프론트엔드 개발자, 마케팅 매니저 등" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="content">자기소개 내용</label>
+                            <textarea id="content" name="content" rows="15" placeholder="자기소개서 내용을 작성해주세요.&#10;&#10;예:&#10;1. 지원 동기&#10;2. 경력 및 경험&#10;3. 입사 후 포부 등" required></textarea>
+                            <div class="char-count">
+                                <span id="charCount">0</span> / 2000자
+                            </div>
+                        </div>
+                        
+                        <div class="form-actions">
+                            <button type="button" id="resetBtn" class="btn btn-secondary">초기화</button>
+                            <button type="button" id="downloadPdfBtn" class="btn btn-primary">PDF로 저장하기</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- 면접 연습 섹션 -->
+        <section id="interview" class="section">
+            <div class="container">
+                <h2>면접 연습</h2>
+                <p>실전 면접을 대비하여 연습하고 피드백을 받으세요.</p>
+                
+                <div class="interview-container">
+                    <!-- 면접 질문 입력 -->
+                    <div class="interview-question-box">
+                        <h3>면접 질문</h3>
+                        <textarea id="interviewQuestion" class="interview-question-input" placeholder="연습할 면접 질문을 입력하세요&#10;&#10;예: 자기소개를 해주세요.&#10;예: 본인의 강점과 약점은 무엇인가요?&#10;예: 왜 우리 회사에 지원하셨나요?" rows="6"></textarea>
+                    </div>
+
+                    <!-- 타이머 컨트롤 -->
+                    <div class="timer-container">
+                        <h3>연습 타이머</h3>
+                        
+                        <!-- 시간 선택 -->
+                        <div class="timer-options">
+                            <label>연습 시간 선택:</label>
+                            <div class="timer-buttons">
+                                <button class="timer-option-btn" data-time="60">1분</button>
+                                <button class="timer-option-btn" data-time="180">3분</button>
+                                <button class="timer-option-btn active" data-time="300">5분</button>
+                            </div>
+                        </div>
+
+                        <!-- 타이머 디스플레이 -->
+                        <div class="timer-display">
+                            <div class="timer-circle">
+                                <svg class="timer-svg" viewBox="0 0 200 200">
+                                    <defs>
+                                        <linearGradient id="timerGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                            <stop offset="0%" style="stop-color:#667eea;stop-opacity:1" />
+                                            <stop offset="100%" style="stop-color:#764ba2;stop-opacity:1" />
+                                        </linearGradient>
+                                    </defs>
+                                    <circle class="timer-bg" cx="100" cy="100" r="90"></circle>
+                                    <circle class="timer-progress" cx="100" cy="100" r="90"></circle>
+                                </svg>
+                                <div class="timer-text">
+                                    <span id="timerMinutes">05</span>
+                                    <span class="timer-separator">:</span>
+                                    <span id="timerSeconds">00</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 컨트롤 버튼 -->
+                        <div class="timer-controls">
+                            <button id="startTimerBtn" class="timer-btn timer-btn-start">
+                                <span class="btn-icon">▶</span>
+                                시작
+                            </button>
+                            <button id="pauseTimerBtn" class="timer-btn timer-btn-pause" style="display: none;">
+                                <span class="btn-icon">⏸</span>
+                                일시정지
+                            </button>
+                            <button id="resetTimerBtn" class="timer-btn timer-btn-reset">
+                                <span class="btn-icon">⏹</span>
+                                리셋
+                            </button>
+                        </div>
+
+                        <!-- 상태 표시 -->
+                        <div id="timerStatus" class="timer-status"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 취업 상담 챗봇 섹션 -->
+        <section id="chatbot" class="section">
+            <div class="container">
+                <h2>취업 상담 챗봇</h2>
+                <p>취업 준비에 대한 질문을 하고 취업 코치 길동이에게 조언을 받아보세요.</p>
+                
+                <div class="chatbot-container">
+                    <!-- 채팅 영역 -->
+                    <div class="chat-messages" id="chatMessages">
+                        <div class="message bot-message">
+                            <div class="message-avatar">
+                                <span>👨‍💼</span>
+                            </div>
+                            <div class="message-content">
+                                <div class="message-header">
+                                    <span class="message-sender">취업 코치 길동이</span>
+                                </div>
+                                <div class="message-text">
+                                    안녕하세요! 저는 취업 코치 길동이입니다. 취업 준비에 대해 궁금한 점이 있으시면 언제든지 질문해주세요! 😊
+                                </div>
+                                <div class="message-time"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 입력 영역 -->
+                    <div class="chat-input-container">
+                        <form id="chatForm" class="chat-form">
+                            <input 
+                                type="text" 
+                                id="chatInput" 
+                                class="chat-input" 
+                                placeholder="질문을 입력하세요..."
+                                autocomplete="off"
+                            >
+                            <button type="submit" class="chat-send-btn">
+                                <span>전송</span>
+                                <span class="send-icon">📤</span>
+                            </button>
+                        </form>
+                        <div class="quick-questions">
+                            <span class="quick-label">빠른 질문:</span>
+                            <button class="quick-btn" data-question="자기소개서 작성 팁">자기소개서 작성 팁</button>
+                            <button class="quick-btn" data-question="면접 준비 방법">면접 준비 방법</button>
+                            <button class="quick-btn" data-question="포트폴리오 준비">포트폴리오 준비</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 회사 지원 관리 섹션 -->
+        <section id="applications" class="section">
+            <div class="container">
+                <h2>회사 지원 관리</h2>
+                <p>지원한 회사와 진행 상황을 체계적으로 관리하세요.</p>
+                
+                <!-- 타임라인 추가/편집 폼 -->
+                <div class="timeline-form-container">
+                    <h3 id="formTitle">새 지원 추가</h3>
+                    <form id="applicationForm" class="application-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="companyName">회사명</label>
+                                <input type="text" id="companyName" name="companyName" placeholder="회사명을 입력하세요" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="position">지원 직무</label>
+                                <input type="text" id="appPosition" name="position" placeholder="예: 프론트엔드 개발자" required>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="status">지원 단계</label>
+                                <select id="status" name="status" required>
+                                    <option value="서류 제출">서류 제출</option>
+                                    <option value="서류 통과">서류 통과</option>
+                                    <option value="면접 진행 중">면접 진행 중</option>
+                                    <option value="최종 면접">최종 면접</option>
+                                    <option value="합격">합격</option>
+                                    <option value="불합격">불합격</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="date">지원 날짜</label>
+                                <input type="date" id="date" name="date" required>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="notes">메모</label>
+                            <textarea id="notes" name="notes" rows="3" placeholder="추가 메모를 입력하세요 (선택사항)"></textarea>
+                        </div>
+                        
+                        <div class="form-actions">
+                            <button type="button" id="cancelBtn" class="btn btn-secondary" style="display: none;">취소</button>
+                            <button type="submit" class="btn btn-primary">추가하기</button>
+                        </div>
+                    </form>
+                </div>
+                
+                <!-- 타임라인 컨테이너 -->
+                <div class="timeline-container">
+                    <h3>지원 현황 타임라인</h3>
+                    <div id="timeline" class="timeline">
+                        <!-- 타임라인 아이템들이 여기에 동적으로 추가됩니다 -->
+                    </div>
+                    <div id="emptyTimeline" class="empty-timeline">
+                        <p>아직 지원한 회사가 없습니다. 위 폼을 사용하여 지원 정보를 추가해보세요!</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 푸터 -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 지현이의 취업 준비 플랫폼. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
+
